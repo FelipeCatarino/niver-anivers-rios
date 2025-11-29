@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<!--
+    Licensed to the Apache Software Foundation (ASF) under one
+    or more contributor license agreements.  See the NOTICE file
+    distributed with this work for additional information
+    regarding copyright ownership.  The ASF licenses this file
+    to you under the Apache License, Version 2.0 (the
+    "License"); you may not use this file except in compliance
+    with the License.  You may obtain a copy of the License at
+
+    http://www.apache.org/licenses/LICENSE-2.0
+
+    Unless required by applicable law or agreed to in writing,
+    software distributed under the License is distributed on an
+    "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+     KIND, either express or implied.  See the License for the
+    specific language governing permissions and limitations
+    under the License.
+-->
+<html>
+    <head>
+        <meta charset="utf-8">
+        <!--
+        Customize this policy to fit your own app's needs. For more guidance, please refer to the docs:
+            https://cordova.apache.org/docs/en/latest/
+        Some notes:
+            * https://ssl.gstatic.com is required only on Android and is needed for TalkBack to function properly
+            * Disables use of inline scripts in order to mitigate risk of XSS vulnerabilities. To change this:
+                * Enable inline JS: add 'unsafe-inline' to default-src
+        -->
+        <meta http-equiv="Content-Security-Policy"
+  content="
+    default-src 'self' data: https://ssl.gstatic.com https://www.gstatic.com https://firestore.googleapis.com https://firebaseinstallations.googleapis.com https://firebase.googleapis.com https://www.googleapis.com https://www.googletagmanager.com https://www.google.com 'unsafe-eval';
+    script-src 'self' 'unsafe-inline' data: https://ssl.gstatic.com https://www.gstatic.com https://www.googletagmanager.com;
+    style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net;
+    font-src 'self' https://cdn.jsdelivr.net;
+    connect-src 'self' https://firestore.googleapis.com https://firebaseinstallations.googleapis.com https://firebase.googleapis.com https://www.googleapis.com https://www.gstatic.com https://www.googletagmanager.com https://www.google-analytics.com;
+    img-src 'self' data: content: https://www.google.com;
+    media-src *;
+  ">
+        <meta name="format-detection" content="telephone=no">
+        <meta name="msapplication-tap-highlight" content="no">
+        <meta name="viewport" content="initial-scale=1, width=device-width, viewport-fit=cover">
+        <meta name="color-scheme" content="light dark">
+        <link rel="stylesheet" href="css/bootstrap.min.css">
+        <link rel="stylesheet" href="css/index.css">
+        <link rel="shortcut icon" href="img/logo.png" type="image/x-icon">
+        <style>
+            body {
+                background: linear-gradient(135deg, #e0e7ff 0%, #f3e8ff 100%) !important;
+            }
+        </style>
+        <title>Niver Crianças</title>
+    </head>
+    <body>
+                <div class="container py-4">
+                        <div class="d-flex justify-content-between align-items-center mb-4">
+                                <h2 class="fw-bold text-primary">Niver Crianças</h2>
+                                <button id="addChildBtn" class="btn btn-success rounded-circle shadow" style="width:48px;height:48px;position:fixed;right:24px;bottom:24px;z-index:1000;font-size:2rem;display:flex;align-items:center;justify-content:center;">
+                                        +
+                                </button>
+                                    <div class="d-flex align-items-center gap-3">
+                                        <button id="themeSwitch" class="btn btn-outline-secondary" title="Alternar tema">
+                                            <i class="bi bi-brightness-high" id="themeIcon"></i>
+                                        </button>
+                                    </div>
+                        </div>
+                        <div class="card mb-3">
+                                <div class="card-body">
+                                        <form id="searchForm" class="row g-2">
+                                                <div class="col-md-4">
+                                                        <input type="text" class="form-control" id="searchName" placeholder="Nome da criança ou responsável">
+                                                </div>
+                                                <div class="col-md-3">
+                                                        <input type="text" class="form-control" id="searchDate" placeholder="Data (dd/mm ou mm)">
+                                                </div>
+                                                <div class="col-md-2">
+                                                        <button type="submit" class="btn btn-primary w-100">Pesquisar</button>
+                                                </div>
+                                                <div class="col-md-3">
+                                                        <button type="button" class="btn btn-outline-secondary w-100" id="clearSearch">Limpar</button>
+                                                </div>
+                                        </form>
+                                </div>
+                        </div>
+                        <div id="childrenList"></div>
+                </div>
+                <!-- Modal Adicionar/Editar -->
+                <div class="modal fade" id="childModal" tabindex="-1" aria-labelledby="childModalLabel" aria-hidden="true">
+                    <div class="modal-dialog">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <h5 class="modal-title" id="childModalLabel">Adicionar Criança</h5>
+                                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                            </div>
+                            <form id="childForm">
+                                <div class="modal-body">
+                                    <div class="mb-3">
+                                        <label for="childName" class="form-label">Nome da criança *</label>
+                                        <input type="text" class="form-control" id="childName" required>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label for="parentName" class="form-label">Nome do responsável (opcional)</label>
+                                        <input type="text" class="form-control" id="parentName">
+                                    </div>
+                                    <div class="mb-3">
+                                        <label for="birthDate" class="form-label">Data de nascimento *</label>
+                                        <input type="text" class="form-control" id="birthDate" placeholder="dd/mm ou dd/mm/aaaa" required>
+                                        <div class="form-text">Preencha pelo menos dia/mês. Ano é opcional.</div>
+                                    </div>
+                                </div>
+                                <div class="modal-footer">
+                                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                                    <button type="submit" class="btn btn-success">Salvar</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+                <script src="cordova.js"></script>
+                <script src="js/bootstrap.bundle.min.js"></script>
+                <script type="module" src="js/index.js"></script>
+                <script type="module">
+                  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+                  import { getAnalytics } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-analytics.js";
+                  import { getFirestore, collection, addDoc, getDocs, doc, updateDoc, deleteDoc, getDoc, query, where } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+                  // ... seu código Firebase aqui ...
+                </script>
+                    <script>
+                    // Tema: claro como padrão, alternância via botão
+                    function setTheme(mode) {
+                        if (mode === 'dark') {
+                            document.body.classList.add('dark-theme');
+                            document.getElementById('themeIcon').className = 'bi bi-moon';
+                            localStorage.setItem('theme', 'dark');
+                        } else {
+                            document.body.classList.remove('dark-theme');
+                            document.getElementById('themeIcon').className = 'bi bi-brightness-high';
+                            localStorage.setItem('theme', 'light');
+                        }
+                    }
+                    document.addEventListener('DOMContentLoaded', function() {
+                        // Força modo claro como padrão
+                        let theme = localStorage.getItem('theme') || 'light';
+                        setTheme(theme);
+                        document.getElementById('themeSwitch').onclick = function() {
+                            theme = (theme === 'light') ? 'dark' : 'light';
+                            setTheme(theme);
+                        };
+                    });
+                    </script>
+    </body>
+</html>
